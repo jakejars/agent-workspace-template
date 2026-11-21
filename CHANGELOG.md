@@ -3,6 +3,15 @@
 One section per version, newest first. Each says what changed in plain words and what you need to do.
 `bin/workspace status` prints the sections newer than the version a workspace is on.
 
+## 3.4.2 (2026-11-21)
+
+`scripts/check.sh full` runs a uv project's tests with `uv run --frozen pytest` when `uv.lock` exists,
+instead of the system `python3`, which may have no pytest (Homebrew Python 3.15 does not). Other Python
+projects keep `python3 -I -m pytest`.
+
+What to do: run `bin/workspace upgrade`. If your `scripts/local/checks.sh` added its own uv pytest step
+to work around this, remove it, or the tests run twice.
+
 ## 3.4.1 (2026-11-20)
 
 The README is rewritten in plain words for new and experienced users alike.

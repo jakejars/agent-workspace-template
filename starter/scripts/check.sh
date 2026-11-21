@@ -100,7 +100,12 @@ fi
 if [[ -f pyproject.toml ]] || ls ./*.py >/dev/null 2>&1; then
   have ruff && run "ruff" ruff check .
   full && have ruff && run "ruff format" ruff format --check .
-  full && run "pytest" python3 -I -m pytest -q
+  # a uv project runs its tests in its own locked environment; the system python may have no pytest
+  if [[ -f uv.lock ]] && have uv; then
+    full && run "pytest" uv run --frozen pytest -q
+  else
+    full && run "pytest" python3 -I -m pytest -q
+  fi
 fi
 
 # c
