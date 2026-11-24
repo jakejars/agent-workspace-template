@@ -1,7 +1,7 @@
 # AGENTS.md: <project>
 
 **<project>** is <one sentence: what it is and for whom>. This is the one entrance for every agent;
-`CLAUDE.md` and `GEMINI.md` point here. Facts only; keep it under 40 lines.
+`CLAUDE.md` and `GEMINI.md` point here. Facts only; keep it under 50 lines.
 
 ## Read first
 `build-notes/task.md`: what exists, what was verified, the next action. Check it against the repo

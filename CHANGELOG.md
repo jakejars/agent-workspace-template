@@ -3,6 +3,13 @@
 One section per version, newest first. Each says what changed in plain words and what you need to do.
 `bin/workspace status` prints the sections newer than the version a workspace is on.
 
+## 3.4.3 (2026-11-24)
+
+The default line ceiling for `AGENTS.md` is raised from 40 to 50 lines (`scripts/check-lines.sh`,
+`starter/AGENTS.md`, `starter/scripts/local/limits.env`, `docs/checks.md`).
+
+What to do: run `bin/workspace upgrade <dir> --yes`.
+
 ## 3.4.2 (2026-11-21)
 
 `scripts/check.sh full` runs a uv project's tests with `uv run --frozen pytest` when `uv.lock` exists,

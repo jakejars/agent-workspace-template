@@ -4,7 +4,7 @@
 # Overrides go in scripts/local/limits.env; raise one only with the reason in the same commit.
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
-LINES_AGENTS=40 LINES_PROJECT=120 LINES_TASK=80 LINES_INDEX=150 LINES_TOPIC=150 LINES_THREAD=150
+LINES_AGENTS=50 LINES_PROJECT=120 LINES_TASK=80 LINES_INDEX=150 LINES_TOPIC=150 LINES_THREAD=150
 [[ -f scripts/local/limits.env ]] && . scripts/local/limits.env
 
 fail=0

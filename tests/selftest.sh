@@ -27,7 +27,7 @@ ok "git hooks switched on" "[[ \$(git -C $P config core.hooksPath) == .githooks 
 ok "fast gate passes" "(cd $P && scripts/check.sh)"
 ok "first commit through the pre-commit hook" "(cd $P && git add -A && git commit -qm start)"
 ok "init again keeps existing files" "$W init project $P | grep >/dev/null 'kept   AGENTS.md'"
-for i in $(seq 1 45); do echo "line $i" >> "$P/AGENTS.md"; done
+for i in $(seq 1 55); do echo "line $i" >> "$P/AGENTS.md"; done
 no "line ceiling catches a long AGENTS.md" "(cd $P && scripts/check.sh)"
 git -C "$P" checkout -q AGENTS.md
 
@@ -113,7 +113,7 @@ ok "receipt --json: tree still matches" "(cd $P && scripts/check.sh receipt --js
 echo "scratch" > "$P/scratch.md"
 no "receipt --json: tree moved since" "(cd $P && scripts/check.sh receipt --json)"
 rm "$P/scratch.md"
-for i in $(seq 1 45); do echo "line $i" >> "$P/AGENTS.md"; done
+for i in $(seq 1 55); do echo "line $i" >> "$P/AGENTS.md"; done
 ok "failing gate --json names the failing check and its output" "(cd $P && ! scripts/check.sh --json > $TMP/g.json) && jtrue $TMP/g.json \"d['result'] == 'FAIL' and any(c['name'] == 'line ceilings' and c['status'] == 'fail' and c['output_tail'] for c in d['checks'])\""
 git -C "$P" checkout -q AGENTS.md
 
@@ -174,7 +174,7 @@ ok "session start names .harness once a harness wrote to it" "hook $P claude ses
 no "session start says nothing about an empty .harness" "hook $A claude session-start.sh '{}' | grep >/dev/null '.harness/README.md'"
 ok "the contract names the folder as the harness's" "jtrue $P/.qsh/workspace.json \"d['harness_owned'] == ['.harness/**'] and not any(p.startswith('.harness') for p in d['locked_paths'])\""
 ok "init again keeps what the harness wrote" "$W init project $P >/dev/null && [[ \$(cat $P/.harness/memory.md) == learned ]]"
-ok "starter AGENTS.md links the folder and stays within 40 lines" "grep -q '.harness/README.md' $TPL/starter/AGENTS.md && (( \$(wc -l < $TPL/starter/AGENTS.md) <= 40 ))"
+ok "starter AGENTS.md links the folder and stays within 50 lines" "grep -q '.harness/README.md' $TPL/starter/AGENTS.md && (( \$(wc -l < $TPL/starter/AGENTS.md) <= 50 ))"
 
 echo "versions and upgrades:"
 ok "up to date" "$W status $P | grep >/dev/null 'up to date'"
