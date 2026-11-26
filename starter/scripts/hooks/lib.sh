@@ -84,6 +84,9 @@ owner_limit() {  # owner_limit <relative path>: true for the files that set the 
   case "$1" in scripts/local/limits.env|scripts/ceilings.json) return 0 ;; esac
   return 1
 }
+owner_approved_deletes() {  # true for the owner-managed exact-path delete allowlist
+  [[ "$1" == "scripts/local/approved-deletes" ]]
+}
 section() {  # section <file> <heading>: the non-empty lines of one "## heading" section
   awk -v h="## $2" '$0 == h {on = 1; next} /^## / {on = 0} on && NF' "$1" 2>/dev/null
 }

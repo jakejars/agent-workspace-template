@@ -26,6 +26,12 @@ Line limits can be changed in `scripts/local/limits.env`, with the reason in the
 cannot change that file or an existing `scripts/ceilings.json`; the owner does. The
 checks are rules a tool can see; anything that needs judgement belongs in `AGENTS.md` or a review.
 
+External recursive deletes (`rm -r`/`-rf` outside the project root) are blocked by `before-tool.sh`
+unless the target is an exact path approved by the owner in `scripts/local/approved-deletes`
+(one path per line, owner-locked) or `OWNER_APPROVED_DELETE_PATHS` (colon-separated exact paths in
+the hook environment). Remote `ssh` command segments, heredoc bodies, quoted non-`rm` text, and
+non-`rm` pipeline commands (such as `/bin/cp -c` or `du`) are not misread as local external deletes.
+
 ## Enforcement contract
 
 Hooks ask an agent to follow the rules; a harness that can enforce them reads one JSON file instead, written
