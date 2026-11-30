@@ -3,6 +3,20 @@
 One section per version, newest first. Each says what changed in plain words and what you need to do.
 `bin/workspace status` prints the sections newer than the version a workspace is on.
 
+## 3.5.0 (2026-11-30)
+
+Highblue Harness renamed its command from `qsh` to `hbh` and now reads only `.hbh/workspace.json`.
+- The enforcement contract is written to `.hbh/workspace.json` (from `agents/hbh.json`), and the
+  hooks it runs get `AGENT_HARNESS=hbh`.
+- `bin/workspace upgrade` moves an existing `.qsh/` folder to `.hbh/` with its contents, and changes a
+  `!/.qsh/` line in `.gitignore` to `!/.hbh/`. If `.hbh/` is already there, `.qsh/` is kept for you to
+  empty and delete.
+- The before-tool hook reads `rm` more exactly: each segment of a command is checked on its own,
+  heredoc bodies and remote `ssh` commands are skipped, and exact paths the owner lists in
+  `scripts/local/approved-deletes` may be deleted (see `docs/checks.md`).
+
+What to do: run `bin/workspace upgrade <dir> --yes`, then commit the moved folder and `.gitignore`.
+
 ## 3.4.3 (2026-11-24)
 
 The default line ceiling for `AGENTS.md` is raised from 40 to 50 lines (`scripts/check-lines.sh`,

@@ -1,8 +1,8 @@
 # Part of the Agent Workspace Template (version in scripts/TEMPLATE_VERSION). Upgrades replace it.
 # lib.sh: shared by the agent hooks. Each agent sends its hook event as JSON on stdin in its own
 # shape; this reads it once and sets the same variables for all of them:
-#   HARNESS  claude | codex | agy | qsh | other (from $AGENT_HARNESS, set in each agent's hook config;
-#            qsh sends Claude Code's event shape)
+#   HARNESS  claude | codex | agy | hbh | other (from $AGENT_HARNESS, set in each agent's hook config;
+#            hbh sends Claude Code's event shape)
 #   ROOT     the project root          KIND   shell | write | other
 #   CMD      the shell command         FILES  the paths a write touches, one per line
 #   TEXTS    a temp file with every string the action carries (checked for private terms)

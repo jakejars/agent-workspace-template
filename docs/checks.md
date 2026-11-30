@@ -35,7 +35,7 @@ non-`rm` pipeline commands (such as `/bin/cp -c` or `du`) are not misread as loc
 ## Enforcement contract
 
 Hooks ask an agent to follow the rules; a harness that can enforce them reads one JSON file instead, written
-by `bin/workspace` into that harness's own folder (today `agents/qsh.json` → `.qsh/workspace.json`; another
+by `bin/workspace` into that harness's own folder (today `agents/hbh.json` → `.hbh/workspace.json`, read by Highblue Harness (`hbh`); another
 harness gets its own `agents/<name>.json`). Same fields for every harness:
 
 | Field | Meaning |

@@ -1,8 +1,8 @@
 {
-  "about": "Agent Workspace Template contract for qsh (read by qsh's workspace plugin). What only takes rights away (locks, the pinned Rules) applies at once; the gate and the hooks run once the person types /workspace trust in this project. Written by bin/workspace (init, upgrade); replaced on upgrade.",
+  "about": "Agent Workspace Template contract for Highblue Harness, command hbh (read by its workspace plugin). What only takes rights away (locks, the pinned Rules) applies at once; the gate and the hooks run once the person types /workspace trust in this project. Written by bin/workspace (init, upgrade); replaced on upgrade.",
   "schema": 2,
   "hook_env": {
-    "AGENT_HARNESS": "qsh",
+    "AGENT_HARNESS": "hbh",
     "RULES_PINNED": "1"
   },
   "hooks": {
@@ -40,7 +40,7 @@
     ".githooks/**",
     "scripts/local/limits.env",
     "scripts/ceilings.json",
-    ".qsh/workspace.json"
+    ".hbh/workspace.json"
   ],
   "harness_owned": [
     ".harness/**"

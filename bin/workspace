@@ -7,6 +7,7 @@
 #                                      what changed (from CHANGELOG.md) and which files it replaces
 #   workspace upgrade [dir] [--yes]    show the status, then with --yes replace the template's own
 #                                      files. Never touches AGENTS.md, build-notes/, memory/, .harness/ or scripts/local/.
+#                                      Moves an old .qsh/ to .hbh/ (Highblue Harness reads only .hbh/).
 #   workspace version                  this template's version
 set -euo pipefail
 TPL="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.." && pwd)"
@@ -56,6 +57,16 @@ harness_dir() {  # harness_dir <dir>: the folder a learning harness writes; made
   mkdir -p "$1/.harness"; cp -p "$TPL/harness/README.md" "$1/.harness/README.md"
   printf '*\n' > "$1/.harness/.gitignore"; echo "  added  .harness/ (ignores itself; a learning harness writes it)"
 }
+move_qsh() {  # move_qsh <dir>: Highblue Harness renamed qsh to hbh (3.5.0) and reads only .hbh/
+  [[ -d "$1/.qsh" ]] || return 0
+  if [[ -e "$1/.hbh" ]]; then echo "  kept   .qsh/ (.hbh/ is already there; move what you still need, then delete .qsh/)"
+  else mv "$1/.qsh" "$1/.hbh"; echo "  moved  .qsh/ -> .hbh/ (contents kept)"; fi
+  if [[ -f "$1/.gitignore" ]] && grep -qxF '!/.qsh/' "$1/.gitignore"; then
+    python3 -I -c 'import sys; p = sys.argv[1]; s = open(p).read().splitlines(True)
+open(p, "w").writelines("!/.hbh/\n" if l.rstrip("\n") == "!/.qsh/" else l for l in s)' "$1/.gitignore"
+    echo "  updated .gitignore (!/.qsh/ -> !/.hbh/)"
+  fi
+}
 ignore_line() {  # ignore_line <dir> <pattern>: add a .gitignore line once
   grep -qxF "$2" "$1/.gitignore" 2>/dev/null || echo "$2" >> "$1/.gitignore"
 }
@@ -65,12 +76,12 @@ install_hooks() {  # install_hooks <dir>: merge the template's agent hooks into 
 import json, os, sys
 src, dst = sys.argv[1], sys.argv[2]
 targets = {"claude.json": ".claude/settings.json", "codex.json": ".codex/hooks.json", "agy.json": ".agents/hooks.json",
-           "qsh.json": ".qsh/workspace.json"}
+           "hbh.json": ".hbh/workspace.json"}
 ours = lambda h: isinstance(h, dict) and "/scripts/hooks/" in str(h.get("command", "")) and "AGENT_HARNESS=" in str(h.get("command", ""))
 for name, rel in targets.items():
     new = json.load(open(os.path.join(src, name)))
     path = os.path.join(dst, rel)
-    if name == "qsh.json":  # the template's own file: written whole, replaced on upgrade
+    if name == "hbh.json":  # the template's own file: written whole, replaced on upgrade
         os.makedirs(os.path.dirname(path), exist_ok=True)
         with open(path, "w") as f: json.dump(new, f, indent=2); f.write("\n")
         print(f"  hooks  {rel}"); continue
@@ -170,6 +181,7 @@ cmd_upgrade() {
     mkdir -p "$dir/$(dirname "$f")"; cp -p "$TPL/starter/$f" "$dir/$f"; echo "  updated $f"
   done < <(owned_files)
   chmod +x "$dir"/scripts/*.sh "$dir"/scripts/hooks/*.sh "$dir"/.githooks/*
+  move_qsh "$dir"  # added in 3.5.0, before the contract is written
   install_hooks "$dir"
   mkdir -p "$dir/scripts/local"
   [[ -f "$dir/scripts/local/checks.sh" ]] || cp -p "$TPL/starter/scripts/local/checks.sh" "$dir/scripts/local/checks.sh"
@@ -188,5 +200,5 @@ case "${1:-}" in
   status) shift; cmd_status "$@";;
   upgrade) shift; cmd_upgrade "$@";;
   version) echo "$LATEST";;
-  *) sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'; [[ -n "${1:-}" ]] && exit 2 || exit 0;;
+  *) sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//'; [[ -n "${1:-}" ]] && exit 2 || exit 0;;
 esac

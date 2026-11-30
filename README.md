@@ -140,8 +140,8 @@ run `scripts/check.sh full`.
 ### Agent hooks
 
 Hooks are small scripts an agent runs at set moments. Setup writes hook settings for Claude Code
-(`.claude/settings.json`), Codex (`.codex/hooks.json`), Antigravity (`.agents/hooks.json`) and qsh
-(`.qsh/workspace.json`). They run `scripts/hooks/`:
+(`.claude/settings.json`), Codex (`.codex/hooks.json`), Antigravity (`.agents/hooks.json`) and Highblue
+Harness (`.hbh/workspace.json`). They run `scripts/hooks/`:
 
 - at session start: give the agent its context
 - before a tool runs: block risky moves (skipping the git hooks, force-push, hard reset, deleting
