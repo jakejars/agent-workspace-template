@@ -3,6 +3,18 @@
 One section per version, newest first. Each says what changed in plain words and what you need to do.
 `bin/workspace status` prints the sections newer than the version a workspace is on.
 
+## 3.5.0 (2026-12-14)
+
+Five optional workflows for research, decisions, planning, weekly reviews and knowledge capture.
+- Run `bin/workspace workflows list` in the template, then `bin/workspace workflows add <dir> <name>`
+  for one, several names for a selection, or `all` for the set. Your workspace owns the copies.
+- Neither init nor upgrade installs workflows. No new hooks or dependencies.
+- New workspaces point to the docs index and separate a review of the result from the check receipt.
+
+What to do: nothing required. Workspaces with docs support (3.3+) can add workflows directly.
+For existing notes, optionally point the Map row at `docs/index.md` and use the Review line
+in `build-notes/task.md` to record the evidence and verdict. Upgrades keep your own wording.
+
 ## 3.4.1 (2026-11-20)
 
 The README is rewritten in plain words for new and experienced users alike.

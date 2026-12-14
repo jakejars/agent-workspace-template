@@ -12,7 +12,7 @@ State: <active | blocked | done>. Blocked means the reason is written under "Ope
 
 ## Verified
 Receipt: <output of `scripts/check.sh receipt`, or "not run">
-Review: <verdict and date, or "none">
+Review: <date, what you checked against which evidence, verdict and any limits, or "none">
 
 ## Next action
 <The single next thing to do.>
