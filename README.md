@@ -13,7 +13,7 @@ what the project is, what you decided last week, or how you like things done. It
 This template fixes that with plain text files that live in your folder:
 
 - **`AGENTS.md`**: the front door. A short page that says what this folder is and the rules. Every
-  agent reads it first.
+  agent should start here. If yours doesn't load it automatically, ask it to read this file.
 - **`build-notes/`**: three notes. What the project is, what is being worked on now, and your taste
   (the look, tone and choices you like).
 - **`memory/`** (assistant workspaces only): what the agent has learned over time, with an index so it
@@ -63,6 +63,41 @@ it.
 
 **Which one?** Pick **project** for software or anything with code. Pick **assistant** for a
 general helper (life admin, research, writing) that should remember things between chats.
+
+## Optional workflows
+
+A workflow is a short Markdown guide for a job you repeat. Both starts leave them out.
+Add only the ones you use. They work with any assistant that can read text.
+
+| Workflow | What you get |
+| --- | --- |
+| [source-brief](workflows/source-brief.md) | A recommendation you can trace back to the sources |
+| [decision-review](workflows/decision-review.md) | Options, trade-offs and what would change the choice |
+| [project-planning](workflows/project-planning.md) | A scoped plan with a first step and a way to check each result |
+| [weekly-review](workflows/weekly-review.md) | Commitments checked against evidence and up to three priorities |
+| [knowledge-capture](workflows/knowledge-capture.md) | A fact, decision, preference or method saved where it belongs |
+
+From the template folder, list the choices and add one or more to an existing workspace.
+Replace `~/workspaces/my-agent` with your workspace path. To add all five, use `all`
+instead of the names.
+
+```sh
+bin/workspace workflows list
+bin/workspace workflows add ~/workspaces/my-agent source-brief decision-review
+```
+
+The command copies missing files into the workspace's `docs/` and rebuilds `docs/index.md`.
+It needs a workspace with docs support (3.3 or later). Existing copies belong to you.
+Adding again or upgrading keeps your edits. To retire one, move its file out of `docs/`
+and run `scripts/check-docs.sh --write` from the workspace root.
+
+Try this in the workspace after adding `source-brief`.
+
+> Read AGENTS.md. Use docs/index.md to find the workflow for comparing my sources.
+> Recommend one change worth trying. Show the evidence and what would change your mind.
+
+Keep the check receipt and the review separate. A passing check can tell you that the
+docs index is current. A reviewer still needs to check what the sources actually say.
 
 ## Update
 
@@ -127,8 +162,8 @@ run `scripts/check.sh full`.
 
 ## Who owns which files
 
-- **Yours:** `AGENTS.md`, `build-notes/`, `memory/`, `scripts/local/` (your own checks and limits) and
-  `scripts/ceilings.json`. Updates never touch them.
+- **Yours:** `AGENTS.md`, `build-notes/`, `docs/` (including workflows), `memory/`,
+  `scripts/local/` (your own checks and limits) and `scripts/ceilings.json`. Updates never touch them.
 - **The template's:** `scripts/*.sh`, `scripts/TEMPLATE_VERSION` and `.githooks/`. Updates replace them,
   so do not edit them. Put your own checks in `scripts/local/checks.sh`.
 - **The harness's:** `.harness/`. A harness is the program that runs your agent. Some harnesses learn

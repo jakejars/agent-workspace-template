@@ -20,7 +20,7 @@ before acting; rewrite it before you stop. Read the rest only when the task need
 | Show what was last checked | `scripts/check.sh receipt` |
 
 ## Rules
-- Done: the gate passes and task.md is rewritten. Stuck: set `State: blocked` in task.md, with why.
+- Done: check the result against the request, pass the gate and update task.md. If stuck, set `State: blocked` with why.
 - Invariants: <rules a change may never break, or "none yet">.
 - Ask the owner first before: <actions on real data, releases, accounts, money, anything irreversible>.
 - Project checks go in `scripts/local/checks.sh`; `scripts/*.sh` belong to the template (see Template).
@@ -35,6 +35,6 @@ Agent Workspace Template (`scripts/TEMPLATE_VERSION`). Upgrade: `<template>/bin/
 | Path | What |
 |---|---|
 | `build-notes/` | current truth: project, task, taste; `plans/` for long work (skill `exec-plan`) |
-| `docs/` | when needed: one topic per doc, frontmatter `description`, `read_when`; index generated |
+| `docs/index.md` | if present, use `read_when` to pick just the workflow or reference the task needs |
 | `scripts/` | the gate and its checks; `scripts/local/` is this project's own |
 | `<src>` | <what lives there> |

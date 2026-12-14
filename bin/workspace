@@ -8,6 +8,9 @@
 #   workspace upgrade [dir] [--yes]    show the status, then with --yes replace the template's own
 #                                      files. Never touches AGENTS.md, build-notes/, memory/, .harness/ or scripts/local/.
 #                                      Moves an old .qsh/ to .hbh/ (Highblue Harness reads only .hbh/).
+#   workspace workflows list           show the optional Markdown workflows
+#   workspace workflows add <dir> <name>... | all
+#                                      copy selected workflows into docs/ and refresh its index
 #   workspace version                  this template's version
 set -euo pipefail
 TPL="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.." && pwd)"
@@ -135,6 +138,45 @@ cmd_init() {
   echo "Next: fill the <...> brackets in AGENTS.md and build-notes/, then run scripts/check.sh."
 }
 
+cmd_workflows() {
+  local src="$TPL/workflows" check="$TPL/starter/scripts/check-docs.sh" file name
+  local usage="usage: workspace workflows list | add <dir> <name>... | add <dir> all"
+  if [[ ${1:-} == list && $# == 1 ]]; then
+    for file in "$src"/*.md; do
+      printf '%-20s %s\n' "$(basename "$file" .md)" "$(sed -n 's/^read_when: //p' "$file")"
+    done
+    return
+  fi
+  [[ ${1:-} == add && $# -ge 3 ]] || die "$usage"
+  cd -- "$2" || die "cannot open $2"
+  shift 2
+  [[ -f scripts/TEMPLATE_VERSION && -x scripts/check-docs.sh &&
+     "$(git rev-parse --show-toplevel 2>/dev/null)" == "$(pwd -P)" ]] ||
+    die "choose the root of a workspace with docs support (3.3 or later)"
+  if [[ $1 == all && $# == 1 ]]; then
+    shift
+    for file in "$src"/*.md; do set -- "$@" "$(basename "$file" .md)"; done
+  fi
+  # Check the whole selection and the existing index before writing anything.
+  [[ ! -L docs && ! -L docs/index.md ]] || die "docs/ and docs/index.md must not be symlinks"
+  for name in "$@"; do
+    [[ $name =~ ^[a-z][a-z0-9-]*$ && -f "$src/$name.md" ]] ||
+      die "unknown workflow '$name'. Run workspace workflows list"
+    file="docs/$name.md"
+    [[ ! -L "$file" && ( ! -e "$file" || -f "$file" ) ]] || die "cannot install over $file"
+  done
+  if [[ -d docs && -n "$(find docs -name '*.md' -print -quit)" ]]; then
+    "$check" || die "resolve the existing docs errors first. No workflows were added"
+  fi
+  mkdir -p docs
+  for name in "$@"; do
+    file="docs/$name.md"
+    if [[ -e "$file" ]]; then echo "  kept   $file (already yours)"
+    else cp -n "$src/$name.md" "$file"; echo "  added  $file"; fi
+  done
+  "$check" --write
+}
+
 cmd_status() {
   local dir="." mode=full a
   for a in "$@"; do case "$a" in --brief) mode=brief;; --diff) mode=diff;; *) dir="$a";; esac; done
@@ -197,8 +239,9 @@ cmd_upgrade() {
 
 case "${1:-}" in
   init) shift; cmd_init "$@";;
+  workflows) shift; cmd_workflows "$@";;
   status) shift; cmd_status "$@";;
   upgrade) shift; cmd_upgrade "$@";;
   version) echo "$LATEST";;
-  *) sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//'; [[ -n "${1:-}" ]] && exit 2 || exit 0;;
+  *) sed -n '2,/^#   workspace version/p' "$0" | sed 's/^# \{0,1\}//'; [[ -n "${1:-}" ]] && exit 2 || exit 0;;
 esac

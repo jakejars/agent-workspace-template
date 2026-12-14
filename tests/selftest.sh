@@ -33,6 +33,7 @@ git -C "$P" checkout -q AGENTS.md
 
 echo "assistant start:"
 A="$TMP/asst"; "$W" init assistant "$A" >/dev/null
+ok "both starts leave workflows out" "[[ ! -e $P/docs && ! -e $A/docs ]]"
 ok "memory folder and private terms file" "[[ -f $A/memory/INDEX.md && -f $A/.scrub-patterns ]]"
 ok ".scrub-patterns is gitignored" "git -C $A check-ignore -q .scrub-patterns"
 ok "gate passes" "(cd $A && scripts/check.sh)"
@@ -184,6 +185,39 @@ ok "the contract names the folder as the harness's" "jtrue $P/.hbh/workspace.jso
 ok "init again keeps what the harness wrote" "$W init project $P >/dev/null && [[ \$(cat $P/.harness/memory.md) == learned ]]"
 ok "starter AGENTS.md links the folder and stays within 50 lines" "grep -q '.harness/README.md' $TPL/starter/AGENTS.md && (( \$(wc -l < $TPL/starter/AGENTS.md) <= 50 ))"
 
+echo "optional workflows:"
+names="decision-review knowledge-capture project-planning source-brief weekly-review"
+ok "list exposes the five choices" "$W workflows list > $TMP/list && [[ \$(awk '{print \$1}' $TMP/list | sort | paste -sd ' ' -) == '$names' ]]"
+F="$TMP/workflow project"
+"$W" init project "$F" >/dev/null
+no "unknown name rejects the whole request" "$W workflows add \"$F\" source-brief typo"
+no "a path is not a workflow name" "$W workflows add \"$F\" ../README"
+no "a workspace is required" "$W workflows add $TMP source-brief"
+ok "rejected names wrote nothing" "[[ ! -e \"$F/docs\" && ! -e $TMP/docs ]]"
+mkdir "$F/docs"
+echo "Handwritten" > "$F/docs/index.md"
+no "refuse to replace an unmanaged index" "$W workflows add \"$F\" all"
+ok "failed preflight left docs alone" "[[ ! -e \"$F/docs/source-brief.md\" ]] && grep -qx Handwritten \"$F/docs/index.md\""
+mv "$F/docs/index.md" "$TMP/handwritten.md"
+ln -s "$TMP/handwritten.md" "$F/docs/weekly-review.md"
+no "refuse a symlink destination" "$W workflows add \"$F\" weekly-review"
+rm "$F/docs/weekly-review.md"
+ok "add a selection to a path with spaces" "$W workflows add \"$F\" source-brief decision-review && (cd \"$F\" && scripts/check.sh full)"
+ok "only selected workflows appear" "(cd \"$F/docs\" && [[ -f source-brief.md && -f decision-review.md && ! -e weekly-review.md ]] && grep -q source-brief.md index.md)"
+echo "Owner's example" >> "$F/docs/source-brief.md"
+cp "$F/docs/source-brief.md" "$TMP/custom.md"
+ok "adding twice keeps edits" "$W workflows add \"$F\" source-brief && cmp \"$F/docs/source-brief.md\" $TMP/custom.md"
+ok "upgrade preserves the edited workflow" "$W upgrade \"$F\" --yes && cmp \"$F/docs/source-brief.md\" $TMP/custom.md && [[ ! -e \"$F/docs/weekly-review.md\" ]]"
+mv "$F/docs/decision-review.md" "$TMP/removed.md"
+ok "removing a workflow only needs an index rebuild" "(cd \"$F\" && scripts/check-docs.sh --write && scripts/check.sh full && ! grep -q decision-review docs/index.md)"
+ok "single workflow installs without a companion" "$W workflows add \"$F\" weekly-review && cmp $TPL/workflows/weekly-review.md \"$F/docs/weekly-review.md\""
+mkdir "$A/docs"
+printf -- '---\ndescription: Local notes\nread_when: reading local notes\n---\n' > "$A/docs/local.md"
+(cd "$A" && scripts/check-docs.sh --write >/dev/null)
+ok "add all alongside existing assistant docs" "$W workflows add $A all && (cd $A && grep -q local.md docs/index.md && scripts/check.sh full)"
+for name in $names; do
+  ok "$name is copied and indexed" "cmp $TPL/workflows/$name.md $A/docs/$name.md && grep -qF '($name.md)' $A/docs/index.md"
+done
 echo "versions and upgrades:"
 ok "up to date" "$W status $P | grep >/dev/null 'up to date'"
 echo 2.9.0 > "$P/scripts/TEMPLATE_VERSION"; echo "# old" >> "$P/scripts/check-lines.sh"

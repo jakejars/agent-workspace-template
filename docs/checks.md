@@ -4,6 +4,11 @@
 Every run writes a receipt (a hash of the working tree, the mode, the result, the time) to the git
 folder; `scripts/check.sh receipt` shows it and says whether the files have changed since.
 
+The receipt covers the configured checks. Its hash leaves out `build-notes/` so the handover
+can be updated afterwards. In `build-notes/task.md`, use Review to say what you compared the
+result against, the verdict and any limits. For example, a notice can pass every file check
+and still promise an unconfirmed date. Check the actual approval before making that promise.
+
 | Check | Where | Fails when |
 | --- | --- | --- |
 | Stack checks | `check.sh` | format, lint or tests fail for the stack it finds (Rust, Node, Python, C) |

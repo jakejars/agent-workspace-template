@@ -22,3 +22,20 @@ reviewed: 2026-11-08                                          # needed with gove
 
 Keep references one level deep: a doc may link to another doc, not to a chain of them. Long work
 gets a plan instead (`build-notes/plans/`, skill `.agents/skills/exec-plan`).
+
+## Writing a workflow
+
+Use a workflow for a method you want to repeat. Keep the current next action in
+`build-notes/task.md` and the evidence with the work it describes. A plan tracks
+one job across sessions. A workflow should make sense again next month.
+
+1. Give the document a short `description` and a `read_when` that describes a real request.
+2. **Inputs** name just the files, facts and decisions the job needs.
+3. **Steps** say where to check the evidence before the next step relies on it.
+4. **Output** names what to produce, where to put it and who can approve it.
+5. **Check** gives a concrete test. Try a second case where the answer should change.
+
+See the [optional workflows](../workflows/) for examples. To install one by hand,
+copy just its Markdown file into the workspace's `docs/`, then run
+`scripts/check-docs.sh --write` and `scripts/check.sh full`. If an existing index
+is handwritten, preserve its contents in a separate doc before generating the index.
